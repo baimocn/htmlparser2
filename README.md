@@ -114,6 +114,7 @@ All callbacks are optional. The handler object you pass to `Parser` may implemen
 | `lowerCaseAttributeNames` | `boolean` | `!xmlMode` | Lowercase attribute names.                                                                                                                                 |
 | `recognizeSelfClosing`    | `boolean` | `xmlMode`  | Recognize self-closing tags (e.g. `<br/>`). Always enabled in `xmlMode`. If set in HTML, `/>` also closes raw-text and RCDATA elements, unlike browsers.   |
 | `recognizeCDATA`          | `boolean` | `xmlMode`  | Recognize CDATA sections as text. Always enabled in `xmlMode`.                                                                                             |
+| `detachStrings`           | `boolean` | `true`     | Copy strings of 13 or more characters cut from the input so V8 slices do not keep it alive; other engines also share slice memory. `false` skips it.       |
 
 ### Usage with streams
 

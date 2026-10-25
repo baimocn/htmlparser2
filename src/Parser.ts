@@ -227,6 +227,16 @@ export interface ParserOptions {
     recognizeSelfClosing?: boolean;
 
     /**
+     * Copy every string of 13 or more characters cut from the input chunk (tag and attribute names, text, attribute
+     * values, comments, CDATA, declarations and processing instructions) out of it. V8 lets such a slice share the
+     * chunk's memory, so keeping one would keep the whole chunk alive. The copy targets V8; JavaScriptCore and
+     * SpiderMonkey also let slices share memory, and the copy may not detach them there.
+     * Set to `false` to skip the copy when strings are not kept beyond the document.
+     * @default true
+     */
+    detachStrings?: boolean;
+
+    /**
      * Allows the default tokenizer to be overwritten.
      */
     Tokenizer?: typeof Tokenizer;
@@ -531,7 +541,10 @@ export class Parser implements Callbacks {
             slice += this.buffers[0].slice(0, end - this.bufferOffset);
         }
 
-        return slice;
+        // V8 copies slices shorter than 13 characters; slicing a prefixed copy detaches longer ones from the chunk.
+        return slice.length < 13 || this.options.detachStrings === false
+            ? slice
+            : ` ${slice}`.slice(1);
     }
 
     private shiftBuffer(): void {
